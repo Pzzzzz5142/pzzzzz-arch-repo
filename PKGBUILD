@@ -1,6 +1,6 @@
 # Repackages OpenAI's official Linux desktop distribution (includes Codex).
 pkgname=chatgpt-desktop-bin
-pkgver=26.1120.41243
+pkgver=26.1120.50957
 pkgrel=1
 pkgdesc='Official ChatGPT desktop application with Codex, repackaged for Arch Linux'
 arch=('x86_64')
@@ -16,8 +16,8 @@ optdepends=('git: Git integration' 'gnome-keyring: secret storage'
 provides=("chatgpt=$pkgver")
 conflicts=('chatgpt' 'chatgpt-bin')
 options=('!strip' '!debug')
-source=('chatgpt_26.1120.41243_amd64.deb::https://persistent.oaistatic.com/codex-app-prod/linux/deb/pool/main/c/chatgpt/chatgpt_26.1120.41243_amd64.deb')
-sha256sums=('3baa1e745a5a3f59f917e92f25b9edf1284a0306b75f1f2e360a766df38b8b23')
+source=('chatgpt_26.1120.50957_amd64.deb::https://persistent.oaistatic.com/codex-app-prod/linux/deb/pool/main/c/chatgpt/chatgpt_26.1120.50957_amd64.deb')
+sha256sums=('e8ab38df96d6070fd5d4582a606490637728243bb529e9edae19b3f0a6e664d2')
 
 package() {
     # Extract only the application payload. Debian maintainer scripts are not run.

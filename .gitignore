@@ -1,7 +1,5 @@
-.cache/
 out/
-src/
-pkg/
-*.deb
-*.pkg.tar.*
+.cache/
 __pycache__/
+*.pyc
+*.pkg.tar.*

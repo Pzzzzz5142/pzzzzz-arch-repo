@@ -1,0 +1,20 @@
+{
+  "pkgname": "herdr",
+  "source_type": "github_release",
+  "github_repo": "herdrdev/herdr",
+  "asset_name": "herdr-linux-x86_64",
+  "source_filename": "herdr-{version}-x86_64",
+  "version_prefix": "v",
+  "manifest": {
+    "url": "https://herdr.dev/latest.json",
+    "version_field": "version",
+    "asset_url_path": [
+      "assets",
+      "linux-x86_64"
+    ],
+    "sha256_path": [
+      "sha256",
+      "linux-x86_64"
+    ]
+  }
+}

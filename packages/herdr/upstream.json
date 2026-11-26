@@ -1,0 +1,16 @@
+{
+  "asset_name": "herdr-linux-x86_64",
+  "checksum": "14d9e8bc8b4a9e0118d77c32266f76d461f09b40342eb23752960bd89f59929d",
+  "checksum_algo": "sha256",
+  "download_url": "https://github.com/herdrdev/herdr/releases/download/v0.9.5/herdr-linux-x86_64",
+  "github_repo": "herdrdev/herdr",
+  "pkgname": "herdr",
+  "source_filename": "herdr-0.9.5-x86_64",
+  "source_type": "github_release",
+  "tag": "v0.9.5",
+  "verified_by": [
+    "github_release_digest",
+    "manifest"
+  ],
+  "version": "0.9.5"
+}

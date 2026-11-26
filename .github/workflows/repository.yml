@@ -4,8 +4,13 @@ on:
     branches: [main]
   pull_request:
   schedule:
-    - cron: '23 * * * *'
+    - cron: '23 */2 * * *'
   workflow_dispatch:
+    inputs:
+      packages:
+        description: 'Space-separated package directories under packages/ (leave empty for all)'
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -14,56 +19,129 @@ concurrency:
   group: arch-repo-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
+env:
+  REPO_NAME: pzzzzz
+
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     outputs:
       publish: ${{ steps.decide.outputs.build }}
+      packages: ${{ steps.decide.outputs.packages }}
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Resolve official signed stable desktop release
+
+      - name: Resolve verified upstream releases
         if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: python scripts/update.py
-      - name: Decide whether a build is needed
+
+      - name: Decide which packages need building
         id: decide
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           EVENT_NAME: ${{ github.event_name }}
+          INPUT_PACKAGES: ${{ inputs.packages }}
         run: |
-          # Only scheduled no-op runs are skipped. Manual runs always rebuild.
-          build=true
-          if [[ "$EVENT_NAME" == schedule ]] && git diff --quiet -- PKGBUILD upstream.json; then
-            package=$(bash -c 'source PKGBUILD; printf "%s-%s-%s-x86_64.pkg.tar.zst" "$pkgname" "$pkgver" "$pkgrel"')
-            if gh release view arch-repo --json assets --jq '.assets[].name' > /tmp/assets; then
-              build=false
-              for asset in "$package" "$package.ready" codex-local.db codex-local.db.tar.gz codex-local.files codex-local.files.tar.gz PKGBUILD .SRCINFO upstream.json SHA256SUMS; do
-                if ! grep -Fxq "$asset" /tmp/assets; then build=true; fi
+          shopt -s nullglob
+          all_pkgs=()
+          for pb in packages/*/PKGBUILD; do
+            all_pkgs+=("$(basename "$(dirname "$pb")")")
+          done
+
+          selected=()
+          if [[ "$EVENT_NAME" == workflow_dispatch && -n "$INPUT_PACKAGES" ]]; then
+            read -r -a selected <<< "$INPUT_PACKAGES"
+          elif [[ "$EVENT_NAME" == schedule ]]; then
+            release_ok=false
+            if gh release view arch-repo --json assets --jq '.assets[].name' > /tmp/assets 2>/dev/null; then
+              release_ok=true
+            fi
+
+            db_missing=false
+            if [[ "$release_ok" == false ]]; then
+              db_missing=true
+            else
+              for asset in "${REPO_NAME}.db" "${REPO_NAME}.db.tar.gz" "${REPO_NAME}.files" "${REPO_NAME}.files.tar.gz" SHA256SUMS; do
+                if ! grep -Fxq "$asset" /tmp/assets; then
+                  db_missing=true
+                fi
               done
             fi
+
+            for pkg in "${all_pkgs[@]}"; do
+              need=false
+              if [[ "$db_missing" == true ]]; then
+                need=true
+              elif ! git diff --quiet -- "packages/$pkg/PKGBUILD" "packages/$pkg/upstream.json"; then
+                need=true
+              elif [[ ! -f "packages/$pkg/.SRCINFO" ]]; then
+                need=true
+              else
+                pkg_file=$(awk '
+                  $1 == "pkgname" && !name { name = $3 }
+                  $1 == "pkgver"  && !ver  { ver  = $3 }
+                  $1 == "pkgrel"  && !rel  { rel  = $3 }
+                  $1 == "arch"    && !arch { arch = $3 }
+                  END { printf "%s-%s-%s-%s.pkg.tar.zst", name, ver, rel, arch }
+                ' "packages/$pkg/.SRCINFO")
+                for asset in "$pkg_file" "$pkg_file.ready"; do
+                  if ! grep -Fxq "$asset" /tmp/assets; then
+                    need=true
+                  fi
+                done
+              fi
+              if [[ "$need" == true ]]; then
+                selected+=("$pkg")
+              fi
+            done
+          else
+            selected=("${all_pkgs[@]}")
           fi
-          echo "build=$build" >> "$GITHUB_OUTPUT"
-      - name: Lint workflows and test update validation
+
+          if ((${#selected[@]} > 0)); then
+            echo "build=true" >> "$GITHUB_OUTPUT"
+            echo "packages=${selected[*]}" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=false" >> "$GITHUB_OUTPUT"
+            echo "packages=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Lint workflows, scripts, and updater tests
         if: steps.decide.outputs.build == 'true'
         run: |
           docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:latest -color
-          docker run --rm --entrypoint shellcheck -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:latest scripts/*.sh
-          for script in PKGBUILD scripts/*.sh; do bash -n "$script"; done
+          docker run --rm --entrypoint shellcheck -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:latest scripts/*.sh packages/*/verify.sh
+          for script in packages/*/PKGBUILD packages/*/verify.sh scripts/*.sh; do
+            bash -n "$script"
+          done
           python -m unittest discover -s tests -v
-      - name: Build with official Arch Docker image
+
+      - name: Build packages in official Arch Docker image
         if: steps.decide.outputs.build == 'true'
-        run: docker run --rm -v "$PWD:/work" -w /work archlinux:base-devel bash scripts/build.sh
+        env:
+          BUILD_PACKAGES: ${{ steps.decide.outputs.packages }}
+        run: |
+          read -r -a pkgs <<< "$BUILD_PACKAGES"
+          docker run --rm -e "REPO_NAME=$REPO_NAME" -v "$PWD:/work" -w /work archlinux:base-devel bash scripts/build.sh "${pkgs[@]}"
+
       - name: Install repository and smoke test in a fresh Arch container
         if: steps.decide.outputs.build == 'true'
-        run: docker run --rm -v "$PWD:/work:ro" -w /work archlinux:base-devel bash scripts/verify.sh
-      - name: Assemble artifacts and reproducible packaging inputs
-        if: steps.decide.outputs.build == 'true'
+        env:
+          BUILD_PACKAGES: ${{ steps.decide.outputs.packages }}
         run: |
-          sudo chown -R "$(id -u):$(id -g)" out .SRCINFO
-          cp PKGBUILD .SRCINFO upstream.json out/
+          read -r -a pkgs <<< "$BUILD_PACKAGES"
+          docker run --rm -e "REPO_NAME=$REPO_NAME" -v "$PWD:/work:ro" -w /work archlinux:base-devel bash scripts/verify.sh "${pkgs[@]}"
+
+      - name: Fix artifact ownership
+        if: steps.decide.outputs.build == 'true'
+        run: sudo chown -R "$(id -u):$(id -g)" out packages
+
       - uses: actions/upload-artifact@v7
         if: steps.decide.outputs.build == 'true'
         with:
@@ -86,22 +164,35 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7
+
       - uses: actions/download-artifact@v8
         with:
           name: arch-repository
           path: out
+
+      - name: Sync built package metadata into checkout
+        run: |
+          shopt -s nullglob
+          for meta_dir in out/metadata/*; do
+            pkg=$(basename "$meta_dir")
+            cp "$meta_dir/PKGBUILD" "$meta_dir/.SRCINFO" "packages/$pkg/"
+            if [[ -f "$meta_dir/upstream.json" ]]; then
+              cp "$meta_dir/upstream.json" "packages/$pkg/"
+            fi
+          done
+
       - name: Publish packages first, repository database last
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: bash scripts/publish.sh
+
       - name: Commit verified upstream metadata
         run: |
-          cp out/PKGBUILD out/.SRCINFO out/upstream.json .
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add PKGBUILD .SRCINFO upstream.json
+          git add packages
           if ! git diff --cached --quiet; then
-            git commit -m 'chore: update official desktop package'
+            git commit -m 'chore: update Arch packages metadata'
             git push origin HEAD:main
           fi

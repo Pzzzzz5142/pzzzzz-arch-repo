@@ -1,0 +1,18 @@
+# Maintainer: Pzzzzz5142 <https://github.com/Pzzzzz5142/pzzzzz-arch-repo>
+pkgname=antigravity-cli
+pkgver=1.5.18
+pkgrel=1
+pkgdesc='Google Antigravity CLI (agy)'
+arch=('x86_64')
+url='https://antigravity.google'
+license=('custom')
+depends=('glibc')
+provides=("agy=$pkgver" "antigravity-cli-bin=$pkgver")
+conflicts=('antigravity-cli-bin')
+options=('!strip' '!debug')
+source=('antigravity-cli-1.5.18-x86_64.tar.gz::https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.18-6386224290725888/linux-x64/cli_linux_x64.tar.gz')
+sha512sums=('ef379ec869719112f696e8c7cfddf776618712e58fc38e53df80801d6528abb4677782c7c8778f9c09c9123fa44c2c32675d228c06f2a8f7a8f4214e75f5bb26')
+
+package() {
+    install -Dm755 "$srcdir/antigravity" "$pkgdir/usr/bin/agy"
+}

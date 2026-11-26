@@ -1,0 +1,17 @@
+pkgbase = herdr
+	pkgdesc = Terminal workspace manager for AI coding agents
+	pkgver = 0.9.5
+	pkgrel = 1
+	url = https://herdr.dev
+	arch = x86_64
+	license = Apache-2.0
+	optdepends = git: Git worktree workspace integration
+	optdepends = openssh: remote SSH session attachment
+	provides = herdr-bin=0.9.5
+	conflicts = herdr-bin
+	options = !strip
+	options = !debug
+	source = herdr-0.9.5-x86_64::https://github.com/herdrdev/herdr/releases/download/v0.9.5/herdr-linux-x86_64
+	sha256sums = 14d9e8bc8b4a9e0118d77c32266f76d461f09b40342eb23752960bd89f59929d
+
+pkgname = herdr

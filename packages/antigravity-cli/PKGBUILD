@@ -1,6 +1,6 @@
 # Maintainer: Pzzzzz5142 <https://github.com/Pzzzzz5142/pzzzzz-arch-repo>
 pkgname=antigravity-cli
-pkgver=1.5.21
+pkgver=1.5.23
 pkgrel=1
 pkgdesc='Google Antigravity CLI (agy)'
 arch=('x86_64')
@@ -10,8 +10,8 @@ depends=('glibc')
 provides=("agy=$pkgver" "antigravity-cli-bin=$pkgver")
 conflicts=('antigravity-cli-bin')
 options=('!strip' '!debug')
-source=('antigravity-cli-1.5.21-x86_64.tar.gz::https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.21-6662629461196800/linux-x64/cli_linux_x64.tar.gz')
-sha512sums=('bc704c0539f15dcf6f9b0661a68a2a5c18d63ef5e87061b677200e0c2f44cb93ab8920fd3db609cd54b061559620734955112fdc64900ddaa7c48ad621dc06ae')
+source=('antigravity-cli-1.5.23-x86_64.tar.gz::https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.23-4790387785728000/linux-x64/cli_linux_x64.tar.gz')
+sha512sums=('cc4e39f1b45ea810ffebb0616d0d411202462429078fc95bd70ca944f6d9845c55b07c2a768107b19460aa8b7cdd83ec6894d050d43eba56dcee36414ca88397')
 
 package() {
     install -Dm755 "$srcdir/antigravity" "$pkgdir/usr/bin/agy"

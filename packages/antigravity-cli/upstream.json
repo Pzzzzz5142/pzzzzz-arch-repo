@@ -1,13 +1,13 @@
 {
-  "checksum": "b9ac5518d117a83a2e785a9d8e82f923a3b90fc2babf412fce90d374d82627a1b40e3b54896420e70b2cb2ecbdd92ba83f14b1400ca543d377da1ade3437bb9b",
+  "checksum": "f6ad9a71eaedf44327e9923336b5997566d2c42a960871b7dc900b38fd6a8087b37f5d2a69d155ef885292c76de655cd70d0c4c29c9e0f5592bb7f6895125545",
   "checksum_algo": "sha512",
-  "download_url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.31-6688508300099584/linux-x64/cli_linux_x64.tar.gz",
+  "download_url": "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.32-6473668667244544/linux-x64/cli_linux_x64.tar.gz",
   "manifest_url": "https://antigravity-cli-auto-updater-974169037036.us-central1.run.app/manifests/linux_amd64.json",
   "pkgname": "antigravity-cli",
-  "source_filename": "antigravity-cli-1.5.31-x86_64.tar.gz",
+  "source_filename": "antigravity-cli-1.5.32-x86_64.tar.gz",
   "source_type": "json_manifest",
   "verified_by": [
     "json_manifest"
   ],
-  "version": "1.5.31"
+  "version": "1.5.32"
 }

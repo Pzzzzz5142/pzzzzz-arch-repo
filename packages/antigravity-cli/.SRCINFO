@@ -1,17 +1,17 @@
 pkgbase = antigravity-cli
 	pkgdesc = Google Antigravity CLI (agy)
-	pkgver = 1.5.32
+	pkgver = 1.6.0
 	pkgrel = 1
 	url = https://antigravity.google
 	arch = x86_64
 	license = custom
 	depends = glibc
-	provides = agy=1.5.32
-	provides = antigravity-cli-bin=1.5.32
+	provides = agy=1.6.0
+	provides = antigravity-cli-bin=1.6.0
 	conflicts = antigravity-cli-bin
 	options = !strip
 	options = !debug
-	source = antigravity-cli-1.5.32-x86_64.tar.gz::https://storage.googleapis.com/antigravity-public/antigravity-cli/1.5.32-6473668667244544/linux-x64/cli_linux_x64.tar.gz
-	sha512sums = f6ad9a71eaedf44327e9923336b5997566d2c42a960871b7dc900b38fd6a8087b37f5d2a69d155ef885292c76de655cd70d0c4c29c9e0f5592bb7f6895125545
+	source = antigravity-cli-1.6.0-x86_64.tar.gz::https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.0-6289397793030144/linux-x64/cli_linux_x64.tar.gz
+	sha512sums = 213ec4765c6d34a570a65755ab67ffb3f64888be7481e2359873aaaa828a99bda23e8b982375a560d05026b52fa12a4750e791b129b78659a35a4fc0669ca843
 
 pkgname = antigravity-cli
